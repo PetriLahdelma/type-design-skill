@@ -82,6 +82,46 @@ def outline_info(glyphset, gname):
     return on, has_off, all_ortho, bp.bounds  # bounds = (xMin,yMin,xMax,yMax) or None
 
 
+def stroke_geom(glyphset, gname):
+    """Return (straight_fraction, corner_curve_fraction, n_curves) for a glyph.
+    straight_fraction = share of the outline perimeter that is straight, axis-aligned
+    line (a real bowl is mostly curve). corner_curve_fraction = share of curve
+    segments whose endpoints both sit near a bbox corner (i.e. cosmetic corner radii
+    on a box, not a drawn bowl)."""
+    import math
+    if gname not in glyphset:
+        return None
+    rec = RecordingPen(); glyphset[gname].draw(rec)
+    bp = BoundsPen(glyphset); glyphset[gname].draw(bp)
+    if not bp.bounds:
+        return None
+    xmn, ymn, xmx, ymx = bp.bounds
+    w, h = (xmx - xmn) or 1, (ymx - ymn) or 1
+    def dist(a, b): return math.hypot(b[0] - a[0], b[1] - a[1])
+    def near_corner(p):
+        return min(p[0] - xmn, xmx - p[0]) < 0.20 * w and min(p[1] - ymn, ymx - p[1]) < 0.20 * h
+    straight = curved = 0.0; ncurve = corner = 0; last = start = None
+    for op, args in rec.value:
+        if op == "moveTo":
+            last = start = args[0]
+        elif op == "lineTo":
+            if last is not None: straight += dist(last, args[0])
+            last = args[0]
+        elif op in ("curveTo", "qCurveTo"):
+            end = args[-1]
+            if last is not None and end is not None:
+                curved += dist(last, end); ncurve += 1
+                if near_corner(last) and near_corner(end): corner += 1
+                last = end
+        elif op == "closePath":
+            if last is not None and start is not None: straight += dist(last, start)
+            last = None
+    total = straight + curved
+    if total <= 0:
+        return None
+    return straight / total, (corner / ncurve if ncurve else 0.0), ncurve
+
+
 def check_tt(font, path):
     gs, cmap, upm = tt_glyphset_and_cmap(font)
     tol = TOL * upm / 1000.0
@@ -186,6 +226,49 @@ def check_tt(font, path):
             warn(f"glyph '{ch}' may lack on-curve extrema at: {', '.join(missing)} "
                  f"(put on-curve points at N/S/E/W of each curve).")
 
+    # --- rounded-rectangle / washer detector: a round must be MOSTLY curve ---
+    # (Closes the loophole where four cosmetic corner fillets flip has_off=True and a
+    #  flat-sided box passes as a bowl. This is the rectangle failure in disguise.)
+    for ch in "OoCcGQ":
+        g = gname(ch)
+        if not g:
+            continue
+        sg = stroke_geom(gs, g)
+        if not sg:
+            continue
+        straight_frac, corner_frac, ncurve = sg
+        if ncurve == 0:
+            continue  # pure-rect case already handled above
+        if straight_frac > 0.60 or corner_frac > 0.85:
+            fail(f"glyph '{ch}' is a rounded rectangle, not a bowl: "
+                 f"{int(straight_frac*100)}% of its outline is straight axis-aligned line "
+                 f"and its curves are only corner radii. A round is mostly curve, thickest "
+                 f"at the side extrema. Cosmetic fillets on a box are the rectangle failure "
+                 f"in disguise — draw a modulated bowl.")
+
+    # --- advance-fit: advances must track glyph widths (n/o spacing), caps OR lowercase ---
+    letters = [gname(c) for c in "abcdefghijklmnopqrstuvwxyz" if gname(c) and gname(c) in gs]
+    if len(letters) < 6:                                   # caps-only build: don't skip spacing
+        letters = [gname(c) for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ" if gname(c) and gname(c) in gs]
+    if len(letters) >= 8:
+        advs, widths = [], []
+        for g in letters:
+            try: a = font["hmtx"][g][0]
+            except Exception: continue
+            oi = outline_info(gs, g)
+            if oi and oi[3]:
+                advs.append(a); widths.append(oi[3][2] - oi[3][0])
+        if len(advs) >= 8 and statistics.pstdev(widths) > 25:
+            n = len(advs); ma = sum(advs) / n; mw = sum(widths) / n
+            cov = sum((advs[i] - ma) * (widths[i] - mw) for i in range(n))
+            va = sum((x - ma) ** 2 for x in advs); vw = sum((x - mw) ** 2 for x in widths)
+            r = cov / ((va * vw) ** 0.5) if va > 0 and vw > 0 else 0.0
+            if r < 0.5:
+                fail(f"advances are not fit to glyph widths (correlation r={r:.2f}): they were "
+                     f"bucketed to a few constants instead of derived per glyph. The n/o "
+                     f"spacing pass was skipped (this is the flat-advance failure, "
+                     f"gerrymandered around the a-z-only check).")
+
     # --- optional Pillow checks: stem contrast + real tofu render ---
     try:
         from PIL import ImageFont
@@ -245,12 +328,18 @@ def main():
         print("  WARN:", w)
     for f in FAILS:
         print("  FAIL:", f)
+    if kind == "ufo":
+        print(f"\n{len(FAILS)} failure(s), {len(WARNS)} warning(s). PARTIAL — the .ufo path "
+              f"skips the shape gate (rounded-rect/washer, overshoot, fit). Compile with "
+              f"fontmake and re-run on the .ttf. This is NOT a passing gate.")
+        sys.exit(2)
     if FAILS:
         print(f"\n{len(FAILS)} failure(s), {len(WARNS)} warning(s). NOT done.")
         sys.exit(1)
-    print(f"\n0 failures, {len(WARNS)} warning(s). Structural gate passed — now "
-          f"look at the rendered specimen (render_specimen.py); the eye is the "
-          f"final judge.")
+    print(f"\n0 failures, {len(WARNS)} warning(s). This is the mechanical FLOOR, not 'done'. "
+          f"It cannot see rhythm, proportion, curve quality or fit beyond these heuristics. "
+          f"Now run the INDEPENDENT critic pass (SKILL.md step 7): a fresh reviewer scores "
+          f"the specimen against a reference. Do not declare the work good yourself.")
     sys.exit(0)
 
 

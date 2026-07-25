@@ -76,6 +76,13 @@ and the flat look level. Never ship the table value unchecked.
 - **Round modulation/taper:** even in a monolinear design an `O` is thickest at
   the side extrema and thins toward the top/bottom joins — draw the taper. A
   constant-width ring is the rectangle-mistake wearing a curve.
+  - **NOT THIS:** an `O` with flat, straight vertical sides and rounded corners
+    (a rounded rectangle / stadium). Flat sides on an `O` are a **failure, not a
+    style** — the side *is* the thickest, most-curved part of the stroke, and it
+    must actually curve. "Brutalist/display" does not exempt you: `check.py`'s
+    washer test fails a round whose outline is mostly straight line. If you catch
+    yourself building the bowl as `RRECT − RRECT` (an offset rounded rectangle),
+    stop — that is the disguised rectangle failure.
 
 ## 5. Spacing — the n/o method — and kerning
 

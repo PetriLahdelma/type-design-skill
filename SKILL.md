@@ -41,8 +41,16 @@ file, or a technically clean file full of rectangles, both fail.
   kerning classes. Say plainly it's a sketch.
 - **Ship-quality / a real family / "a usable font"** → run the full process
   below, and set honest expectations (see *Reality check*).
+- **"Do it properly" / "make it good" / redo-after-a-sketch-was-rejected** → this
+  is NOT the sketch path, even if the final scope is small (e.g. caps-only). Run
+  the full process with the independent critic and the full Definition of done.
+  The *Reality check* covers your curve-**judgment** limits only; it is **not**
+  permission to skip spacing, components, or iteration, which are mechanical and
+  within reach regardless of judgment. Do not quietly downgrade a "properly" ask
+  back to "sketch."
 
-Match effort to the ask. A poster header does not need a `.designspace`.
+Match effort to the ask. A poster header does not need a `.designspace` — but
+"redo it properly" is a request for real work, not a smaller sketch.
 
 ## The process
 
@@ -95,19 +103,30 @@ Work in this order. Each step must leave a **checkable artifact**, not a claim.
    accents on bases via anchors) are UFO/`.glyphs` components, not re-drawn or
    copy-pasted outlines.
 
-7. **Render a specimen and look at it — this is the feedback loop, not optional.**
-   Rasterize the control words + real words + digits + punctuation to PNG
-   (`scripts/render_specimen.py`, Pillow/FreeType), at text and display size,
-   including a reversed (white-on-black) pass, and **place it beside a named
-   reference font at the same size.** You cannot judge a curve from its
-   coordinates; you have to see the word. Fix what looks wrong. Iterate here.
+7. **Render a specimen, then get an INDEPENDENT critique — you cannot grade your
+   own curves.** Rasterize control words + a spacing-diagnostic string (`HOOHOH`,
+   `nonon`, `oooo`) + real words + digits/punctuation to PNG
+   (`scripts/render_specimen.py`), at text and display size, reversed pass
+   included, **beside a named reference font at the same cap-height.** Then
+   **dispatch a fresh reviewer** (a subagent given ONLY the specimen + reference,
+   never the build code or your rationale) to score a fixed rubric 1–5:
+   modulation (bowls curved, not washers), proportional consistency, spacing
+   rhythm, distinctiveness (`O`/`D`/`Q`/`C`), junction cleanliness, and "drawn vs
+   constructed-from-primitives." Write it to `CRITIC.md`. Any dimension below 3
+   routes back to steps 4–5. Iterate **at least twice** with a *materially
+   different* specimen and a written note of what each pass changed. If you
+   cannot name changes you made after looking, you did not look.
 
-8. **Verify and export.** Run `python scripts/check.py <font-or-ufo>` — it must
-   exit 0. It fails on the things that self-attestation hides: flat advances,
-   `O` not overshooting `H`, horizontal stem ≥ vertical stem, `O ≈ D`, missing
-   extrema on curved glyphs, any glyph that is purely axis-aligned rectangles,
-   and missing `space` / `.notdef` / cmap / vertical metrics. Then compile with
-   `fontmake` and validate with `fontbakery check-universal`.
+8. **Verify and export.** Run `python scripts/check.py <compiled .ttf>` — it must
+   exit 0. It fails on what self-attestation hides: rounded-rectangle/"washer"
+   rounds (mostly-straight outline with curves only at corners), advances not fit
+   to glyph widths (caps or lowercase), `O` not overshooting `H`, `O ≈ D`, purely
+   axis-aligned rectangles, and missing `space` / `.notdef` / cmap / vertical
+   metrics. **The gate is a FLOOR, not a pass to "done"** — it cannot see rhythm,
+   proportion, or overall quality; that is what step 7's independent critic is
+   for. (Run it on the compiled `.ttf`; the `.ufo` path is partial and exits
+   non-zero on purpose.) Then compile with `fontmake` and validate with
+   `fontbakery check-universal`.
 
 ## Genre → parameters (these numbers get *used*, in steps 2 and 4)
 
@@ -127,12 +146,29 @@ toward the top/bottom joins). A constant-width ring reads as a washer, not a let
 ### Modular / "brutalist" is not a loophole
 
 A modular face is a *designed system*, not "I unioned rectangles." If you go
-modular you must still: (a) define a named **stroke module** and derive every
-glyph from it as components; (b) keep **overshoot-equivalent** — rounds/points
-still extend past the metric lines; (c) keep letters **distinct** (`O ≠ D`,
-`O ≠ 0`); (d) pass the specimen and `check.py`. **Originating letters by placing
-and Boolean-unioning primitive rectangles/ellipses is prohibited in every genre,
-brutalist included** — that is the failure this skill exists to prevent.
+modular you must still: (a) define a named **stroke module** and derive shared
+shapes as real **components**; (b) keep **overshoot-equivalent**; (c) keep letters
+**distinct** (`O ≠ D`, `O ≠ 0`); (d) pass the specimen and `check.py`; and
+(e) **draw at least one genuinely curved letter (`O` `C` `S`) as a modulated
+stroke** — thickest at the side extrema, thinning to the top/bottom joins — that
+passes `check.py`'s washer test. You may **not** declare the taper away in
+`DESIGN.md`; "display face" is not an exemption from drawing a curve.
+
+**A rounded rectangle is a rectangle.** Corner radii are not letterform curves;
+a flat-sided ring is a washer, not a round. **Originating letters by placing and
+Boolean-unioning primitives of ANY kind — rectangles, ellipses,
+rounded-rectangles, triangles/polygons, or parallelogram "bands" — is prohibited
+in every genre, brutalist included.** `check.py` now fails a "round" glyph whose
+outline is mostly straight line with curves only at the corners. That is the
+original failure wearing a disguise, and it is exactly the trap this skill's own
+author fell into.
+
+**Genre choice is not difficulty avoidance.** Modular/Display is the one genre
+with no externally-checkable numbers, so reaching for it to dodge real curves and
+diagonals is a tell. In `DESIGN.md`, state what the genre lets you avoid and
+confirm you chose it for the design, not for ease. Choosing it does not lower the
+bar; the modulation, junction-thinning, and contrast rules in `craft.md` still
+apply.
 
 ## Red flags — a pre-flight check before each glyph and each tool call
 
@@ -162,11 +198,23 @@ interrupt, not background reading.
 
 ## Definition of done
 
-- `scripts/check.py` exits 0.
-- A rendered specimen PNG exists, has been looked at, and sits beside a reference.
+`check.py` exiting 0 is **necessary, not sufficient** — that is the trap that
+shipped a font of rounded rectangles as "good." Done requires ALL of:
+
+- `scripts/check.py` on the **compiled `.ttf`** exits 0 (structural + shape gate).
+- `CRITIC.md` exists: an **independent** reviewer scored the specimen and every
+  rubric dimension is ≥ 3 (step 7). You did not grade your own curves.
+- **≥ 2 specimen iterations**, each with a written note of what changed and why.
+- A **"defects I can see" list of ≥ 3** concrete problems in the current result,
+  with what you did about each. A defect list of zero is itself the red flag.
+- `DESIGN.md` records genre + metrics + decisions, and states scope explicitly
+  (e.g. "uppercase-only, lowercase deferred").
 - For anything shipping: `fontmake` compiles and `fontbakery check-universal`
   passes its mandatory checks.
-- `DESIGN.md` records genre + metrics + decisions.
+
+**Report honestly.** Do not use evaluative adjectives about your own output
+("good", "professional", "a world apart") — state concrete limitations and the
+specific glyphs that need a human designer's eye.
 
 ## Guardrails
 

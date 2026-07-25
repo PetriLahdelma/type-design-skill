@@ -72,3 +72,27 @@ polish, font selection). The positive-side score was degenerate in that harness
   firm up with more prompts and repeats.
 - Baselines were run on a strong model; a weaker model would likely show a larger
   gap on the well-specified prompts too.
+
+## Hardening pass — lessons from a failed dogfood (2026-07-25)
+
+The skill's own author then used it to "redo the brutalist font properly" and produced a
+crude result the user (rightly) rejected. A four-reviewer LLM-council found it was **the
+original rectangle failure in disguise**: rounded rectangles + straight bands, passing the
+gate because four cosmetic corner fillets flip the curve check. Key holes, now closed:
+
+- **Rounded-rectangle / washer evasion.** `check.py` gained a detector: a "round" glyph
+  whose outline is mostly straight axis-aligned line with curves only at the corners now
+  FAILS. (Verified: it fails that font's O/C/G/Q at 77–84% straight, and still passes Arial.)
+- **Caps-only skipped spacing.** The flat-advance check only ran on `a–z`; added an
+  advance-fit (advance-vs-width correlation) check that runs on caps too.
+- **`.ufo` path treated as a pass.** Now exits non-zero (partial, not a gate).
+- **Self-graded "done."** Step 7 is now an **independent** critic pass (fresh reviewer,
+  rubric, `CRITIC.md`, ≥3 on every dimension) + ≥2 iterations + a "defects I can see" list;
+  evaluative self-praise is banned. "Passes check.py" is explicitly a floor, not done.
+- **Modular genre as an escape hatch.** The prohibition now names rounded-rects, polygons,
+  and bands (not just rectangles/ellipses); modular faces must draw ≥1 genuinely modulated
+  curved letter and may not declare the taper away; genre-as-difficulty-avoidance is called
+  out. `craft.md` marks flat-sided rounds a failure, not a style.
+- **`SKILL.md` overclaimed** a stem-contrast check that didn't exist — corrected.
+- **"Sketch" misused** to downgrade a "do it properly" ask — added an explicit "properly"
+  tier that forbids that.
