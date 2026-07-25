@@ -1,0 +1,13 @@
+# Required for scripts/check.py and scripts/render_specimen.py
+fonttools>=4.60
+ufoLib2>=0.16
+pillow>=10
+
+# Required for check.py on a .ufo (compiled .ttf/.otf paths do not need it)
+defcon>=10
+
+# Full origination + compile + validate pipeline (see references/production.md)
+fontmake>=3.9          # compile UFO/designspace -> ttf/otf/variable
+fontbakery>=0.12       # validation gate (check-universal)
+skia-pathops>=0.8      # fast overlap removal for union-heavy/geometric designs
+booleanOperations>=0.9 # overlap removal fallback

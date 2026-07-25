@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+# Font build artifacts (generated, not source)
+*.ufo/
+*.ttf
+*.otf
+*.woff
+*.woff2
+*-specimen.png
+specimen*.png
+o-demo.ufo/
+# OS
+.DS_Store
