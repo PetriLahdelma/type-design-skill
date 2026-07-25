@@ -71,7 +71,14 @@ Work in this order. Each step must leave a **checkable artifact**, not a claim.
    one bowl-on-stem (`b` or `p`).** These surface the problems that matter
    (arch/stem junctions, diagonals, round modulation). Lock proportion, weight,
    and spacing on this set before expanding. Also draw a control word (`adhesion`,
-   `HAMBURGEVONS`).
+   `HAMBURGEVONS`). **`n` and `o` are drawn first for a reason: they carry the
+   font's DNA and every other letter reuses their parts.** `n` = a stem + an arch
+   that become the straights (`h m u r b d p q`); `o` = a modulated bowl that
+   becomes the rounds (`b c d e p q`); `H`/`O` do the same at cap scale. Draw the
+   controls once, promote the shared shapes to components (step 6), and derive the
+   rest by adapting them rather than redrawing. This inheritance, not per-glyph
+   care, is what keeps a family consistent. See `references/control-characters.md`
+   for the full which-curves-first + reuse map and sources.
 
 4. **Choose origination method — default to code.** Glyphs Mini and other GUIs
    have no reliable way for you to place Bézier points precisely (Glyphs Mini has
@@ -101,7 +108,9 @@ Work in this order. Each step must leave a **checkable artifact**, not a claim.
 
 6. **Reuse via components.** Shared shapes (arches `n→m→h`, bowls `b→d→p→q`,
    accents on bases via anchors) are UFO/`.glyphs` components, not re-drawn or
-   copy-pasted outlines.
+   copy-pasted outlines. This is the mechanical form of the control-character
+   method (step 3, `references/control-characters.md`): the `n` stem/arch and the
+   `o` bowl are the masters; edits to them propagate to every straight and round.
 
 7. **Render a specimen, then get an INDEPENDENT critique — you cannot grade your
    own curves.** Rasterize control words + a spacing-diagnostic string (`HOOHOH`,
@@ -235,6 +244,10 @@ punctuation.
 
 ## References
 
+- `references/control-characters.md` — which curves to draw first (`n o H O`) and
+  the full reuse map: decompose the controls into a stem + arch + bowl and derive
+  the rest by adapting them. The consistency lever. Read before step 3. Sourced
+  from Design With FontForge and Ohno Type School.
 - `references/craft.md` — anatomy, Bézier/extrema discipline, overshoot &
   contrast numbers, the full n/o spacing method, optical corrections, diacritics.
 - `references/production.md` — the exact code pipeline (UFO → `fontmake`), cmap /
