@@ -94,6 +94,17 @@ skills author, red-teamer) → refine → build, then validated against baseline
 (see `docs/EVALUATION.md`). Editor-specific computer-use mechanics (e.g. Glyphs
 Mini) are intentionally kept out of the skill as tooling-debug notes.
 
+## Related
+
+- **[glyphs-mini-mcp](https://github.com/PetriLahdelma/glyphs-mini-mcp)** — a
+  companion MCP server for building/editing `.glyphs` fonts in **Glyphs Mini**,
+  which has no Python API or plugin system (so the in-app
+  [thierryc/Glyphs-mcp](https://github.com/thierryc/Glyphs-mcp) can't run on it).
+  It edits the `.glyphs` file on disk with `glyphsLib` and renders specimen PNGs
+  via `fontmake` — the same code-first, render-and-look loop this skill enforces,
+  exposed as MCP tools (`add_rectangle` for stems, `add_ellipse` for real bowls,
+  `add_component` for reuse, `render_specimen`, `open_in_mini`).
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
